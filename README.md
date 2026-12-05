@@ -66,7 +66,3 @@ bash Sleepless/uninstall.sh
 ```
 
 This removes the app and the sudoers rule and restores normal sleep. If you turned on Open at Login, also remove Sleepless from System Settings → General → Login Items.
-
----
-
-Thanks to [SuhelMakkad/sleepless](https://github.com/SuhelMakkad/sleepless) and [Aboudjem/Sleepless](https://github.com/Aboudjem/Sleepless) for the idea.
