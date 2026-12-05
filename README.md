@@ -6,13 +6,17 @@ The whole app is one Swift file you can read in five minutes ([Sleepless.swift](
 
 ## Getting it
 
-Paste this into Terminal:
+**Download the zip:**
+1. Get [Sleepless.zip](https://github.com/vlad-grybennikov/sleepless/releases/latest/download/Sleepless.zip), then double-click it to unzip it (usually into `~/Downloads`).
+2. In Terminal, run:
+   ```bash
+   bash ~/Downloads/Sleepless/install.sh
+   ```
 
+**Or clone it with git:**
 ```bash
 git clone https://github.com/vlad-grybennikov/sleepless.git Sleepless && bash Sleepless/install.sh
 ```
-
-If you received the folder as a zip, unzip it and run `bash ~/Downloads/Sleepless/install.sh` (adjust the path if you unzipped it somewhere else).
 
 The installer compiles the app on your Mac, so there's no "unidentified developer" warning. It asks for your password once, then copies the app to `/Applications` and opens it. You need macOS 13 or later and Apple's Command Line Tools; if those are missing, the installer starts their setup, and you run the same command again when it finishes.
 
