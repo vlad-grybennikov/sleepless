@@ -1,63 +1,72 @@
 # Sleepless
 
-A tiny macOS menu bar app (one cup icon, no Dock icon) that keeps your MacBook running with the lid closed, so long jobs like Claude Code, builds and downloads keep going. When you close the lid, the screen locks, and opening it asks for your password as usual.
+Close your MacBook, put it aside, and let the agent, build or download keep running. The screen locks as soon as the lid shuts, so whoever opens the lid next needs your password.
 
-- About 250 lines of Swift in one file ([Sleepless.swift](Sleepless.swift)). No dependencies, no network access, no telemetry.
-- Uses almost no CPU or memory. While it's on, it checks the lid every 2 seconds and the battery every 30 seconds; while it's off, it does nothing.
-- MIT licensed.
+The whole app is one Swift file you can read in five minutes ([Sleepless.swift](Sleepless.swift)): a single menu bar icon, no Dock icon, no dependencies and no network calls. MIT licensed.
 
-## Install
+## Getting it
 
-You need macOS 13 or later.
+Paste this into Terminal:
 
-**From a zip file** (easiest for sharing):
-1. Download [Sleepless.zip](https://github.com/vlad-grybennikov/sleepless/releases/latest/download/Sleepless.zip), then double-click it to unzip it (usually into `~/Downloads`).
-2. Open Terminal and run:
-   ```bash
-   bash ~/Downloads/Sleepless/install.sh
-   ```
-
-**From git:**
 ```bash
 git clone https://github.com/vlad-grybennikov/sleepless.git Sleepless && bash Sleepless/install.sh
 ```
 
-The script builds the app from source on your Mac, so Gatekeeper shows no "unidentified developer" warnings. It asks for your password once, then opens Sleepless. If the Swift compiler isn't installed, the script starts Apple's Command Line Tools installer; when that finishes, run the same command again.
+If you received the folder as a zip, unzip it and run `bash ~/Downloads/Sleepless/install.sh` (adjust the path if you unzipped it somewhere else).
 
-## Use
+The installer compiles the app on your Mac, so there's no "unidentified developer" warning. It asks for your password once, then copies the app to `/Applications` and opens it. You need macOS 13 or later and Apple's Command Line Tools; if those are missing, the installer starts their setup, and you run the same command again when it finishes.
 
-Click the cup in the menu bar:
+## The menu
 
-| | |
-|---|---|
-| ☕ **Stay Awake with Lid Closed** | Turns the feature on or off. The cup is filled while it's on. |
-| ⏲️ **Auto-Off Timer** | Never, 1 hour or 2 hours. While it runs, the menu shows a live countdown; at zero, Stay Awake turns off. |
-| 🔋 **Auto-Off on Battery Below** | 5–50% (default 15%). On battery, Stay Awake turns off at this level. On AC power, the limit doesn't apply. |
-| 🚀 **Open at Login** | Optional, off by default. Sleepless always starts with Stay Awake off. |
-
-**Locking:** Sleepless locks the screen whenever the Mac becomes unattended, that is, the lid is closed and no external monitor is in use. That happens when you close the lid with no monitor attached, or when you unplug the monitor (HDMI, USB-C or DisplayPort) while the lid is closed. Your processes keep running. If you close the lid while a monitor is connected, Sleepless doesn't lock and you keep working on the monitor; unlike macOS's own clamshell mode, this also works on battery.
-
-## What it changes on your system (full list)
-
-1. It adds `/Applications/Sleepless.app`.
-2. It adds `/etc/sudoers.d/sleepless`, which lets **your user only** run **exactly** these two commands without a password:
-   ```
-   /usr/bin/pmset -a disablesleep 0
-   /usr/bin/pmset -a disablesleep 1
-   ```
-   macOS has no way to stay awake with the lid closed without root access. This rule is the smallest grant that works, and you can read the whole file.
-3. While Stay Awake is on, the system setting `disablesleep` is 1. Quitting the app sets it back to 0.
-
-## Uninstall
-
-```bash
-./uninstall.sh
+```
+☕  Stay Awake with Lid Closed   ✓
+    Turns off in 1:42:10
+    ─────────────────────────────
+    Auto-Off Timer             ▸   Never · 1 Hour · 2 Hours
+    Auto-Off on Battery Below  ▸   5% … 50%   (default 15%)
+    Open at Login
+    ─────────────────────────────
+    Quit Sleepless
 ```
 
-This removes all of the above and restores normal sleep. If you turned on Open at Login, also remove Sleepless from System Settings → General → Login Items.
+The cup is filled while Stay Awake is on. The countdown line appears only while a timer is running. The battery limit applies only on battery; on the charger it's ignored. Sleepless always starts with Stay Awake off, including when it opens at login.
 
-## Heads-up
+## How it works
 
-A Mac that's awake inside a closed bag can get hot and drain its battery. Turn Stay Awake off before you pack the laptop.
+- **Staying awake:** with Stay Awake on, Sleepless runs `pmset -a disablesleep 1`; turning it off or quitting runs `pmset -a disablesleep 0`. A normal app can't keep a closed MacBook awake, so this command is the only way.
+- **Locking:** every 2 seconds Sleepless reads the lid sensor and checks for an external display. When the lid is closed and no monitor is attached, it locks the screen (the same as Control-Command-Q). That covers closing the lid on its own, and unplugging the monitor while the lid is already closed.
+- **Docked:** with an HDMI, USB-C or DisplayPort monitor attached, closing the lid doesn't lock, and you keep working on the monitor. That also works on battery.
+- **Auto-off:** the timer and the battery check (every 30 seconds) turn Stay Awake off. If the lid is closed then, the Mac sleeps as usual.
+- **Cost:** when Stay Awake is off, Sleepless does nothing. When it's on, the checks above add no measurable CPU load.
 
-Inspired by [SuhelMakkad/sleepless](https://github.com/SuhelMakkad/sleepless) and [Aboudjem/Sleepless](https://github.com/Aboudjem/Sleepless).
+## What the installer touches
+
+| Path | Purpose |
+|---|---|
+| `/Applications/Sleepless.app` | The app |
+| `/etc/sudoers.d/sleepless` | Lets your user, and nobody else, run `/usr/bin/pmset -a disablesleep 0` and `… 1` without a password. Nothing else. |
+
+That's everything, and both are plain files you can inspect.
+
+## FAQ
+
+**Will it ask for my password when I toggle it?**
+No. You enter it once, during installation.
+
+**What if Sleepless crashes while Stay Awake is on?**
+Your Mac stays awake until Sleepless starts again. On launch it always resets sleep to normal.
+
+**Can I take the laptop with me while it's running?**
+Not in a bag. A closed MacBook that's working gets warm, so turn Stay Awake off before you pack it.
+
+## Removing it
+
+```bash
+bash Sleepless/uninstall.sh
+```
+
+This removes the app and the sudoers rule and restores normal sleep. If you turned on Open at Login, also remove Sleepless from System Settings → General → Login Items.
+
+---
+
+Thanks to [SuhelMakkad/sleepless](https://github.com/SuhelMakkad/sleepless) and [Aboudjem/Sleepless](https://github.com/Aboudjem/Sleepless) for the idea.
