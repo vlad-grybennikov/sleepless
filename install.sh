@@ -18,6 +18,7 @@ echo "==> Building"
 rm -rf build && mkdir -p build/Sleepless.app/Contents/MacOS
 xcrun swiftc -O -target "$(uname -m)-apple-macos13.0" Sleepless.swift -o build/Sleepless.app/Contents/MacOS/Sleepless
 cp Info.plist build/Sleepless.app/Contents/Info.plist
+mkdir -p build/Sleepless.app/Contents/Resources && cp icon/AppIcon.icns build/Sleepless.app/Contents/Resources/
 codesign --force --sign - build/Sleepless.app >/dev/null
 
 echo "==> Allowing $USER_NAME to toggle 'disablesleep' (macOS asks for your password once)"

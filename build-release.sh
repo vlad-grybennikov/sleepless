@@ -11,6 +11,7 @@ for arch in arm64 x86_64; do
 done
 lipo -create build/Sleepless-arm64 build/Sleepless-x86_64 -output build/Sleepless.app/Contents/MacOS/Sleepless
 cp Info.plist build/Sleepless.app/Contents/Info.plist
+mkdir -p build/Sleepless.app/Contents/Resources && cp icon/AppIcon.icns build/Sleepless.app/Contents/Resources/
 
 ID="$(security find-identity -v -p codesigning | sed -n 's/.*"\(Developer ID Application: .*\)"/\1/p' | head -1)"
 if [ -n "$ID" ]; then

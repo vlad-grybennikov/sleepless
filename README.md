@@ -1,3 +1,5 @@
+<p align="center"><img src="icon/AppIcon.png" width="128" alt="Sleepless icon"></p>
+
 # Sleepless
 
 Close your MacBook, put it aside, and let the agent, build or download keep running. The screen locks as soon as the lid shuts, so whoever opens the lid next needs your password.
