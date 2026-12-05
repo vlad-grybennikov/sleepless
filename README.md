@@ -11,16 +11,16 @@ The whole app is one Swift file you can read in five minutes ([Sleepless.swift](
 ### Option 1: Double-click (no Terminal)
 
 1. Download **[Sleepless.dmg](https://github.com/vlad-grybennikov/sleepless/releases/latest/download/Sleepless.dmg)**, open it, and drag the cup onto **Applications**.
-2. Open Sleepless from Applications. The first time, macOS says it can't verify the app, because the app isn't notarized by Apple yet. Click **Done**, then go to **System Settings → Privacy & Security**, scroll down, and click **Open Anyway** next to Sleepless. You do this only once.
+2. Open Sleepless from Applications. The app is signed and notarized by Apple, so it opens without a security warning.
 3. Click the cup in the menu bar and choose **Stay Awake with Lid Closed**. macOS asks for your password once, to allow the app to change the sleep setting. Toggling never asks again.
 
-### Option 2: Build it yourself (no warnings)
+### Option 2: Build it yourself from source
 
 ```bash
 git clone https://github.com/vlad-grybennikov/sleepless.git Sleepless && bash Sleepless/install.sh
 ```
 
-The script compiles the app on your Mac, so Gatekeeper never shows a warning. It asks for your password once. You need macOS 13 or later and Apple's Command Line Tools; if those are missing, the script starts their setup, and you run the same command again when it finishes. You can also download [Sleepless.zip](https://github.com/vlad-grybennikov/sleepless/releases/latest/download/Sleepless.zip) (the source) and run `bash ~/Downloads/Sleepless/install.sh`.
+The script compiles the app on your Mac from the code in this repo. It asks for your password once. You need macOS 13 or later and Apple's Command Line Tools; if those are missing, the script starts their setup, and you run the same command again when it finishes. You can also download [Sleepless.zip](https://github.com/vlad-grybennikov/sleepless/releases/latest/download/Sleepless.zip) (the source) and run `bash ~/Downloads/Sleepless/install.sh`.
 
 ## The menu
 

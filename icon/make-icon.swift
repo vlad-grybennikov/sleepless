@@ -1,4 +1,4 @@
-// Renders the Sleepless app icon: a night-sky squircle with a warm coffee cup and a crescent moon.
+// Renders the Sleepless app icon: a flat black coffee cup on a white squircle.
 // Usage: swift icon/make-icon.swift icon/AppIcon.icns
 import AppKit
 
@@ -24,37 +24,21 @@ func symbol(_ name: String, size: CGFloat, weight: NSFont.Weight, color c: NSCol
 let body = NSRect(x: 100, y: 100, width: 824, height: 824)
 let shape = NSBezierPath(roundedRect: body, xRadius: 185, yRadius: 185)
 
-// Soft drop shadow.
+// Faint drop shadow so the white tile stands out on white backgrounds.
 NSGraphicsContext.saveGraphicsState()
 let shadow = NSShadow()
-shadow.shadowColor = NSColor.black.withAlphaComponent(0.35)
-shadow.shadowOffset = NSSize(width: 0, height: -12)
-shadow.shadowBlurRadius = 28
+shadow.shadowColor = NSColor.black.withAlphaComponent(0.22)
+shadow.shadowOffset = NSSize(width: 0, height: -10)
+shadow.shadowBlurRadius = 24
 shadow.set()
-color(0x1B1640).setFill()
+NSColor.white.setFill()
 shape.fill()
 NSGraphicsContext.restoreGraphicsState()
 
-// Night-sky gradient.
-NSGradient(colors: [color(0x2E2A7A), color(0x16123A)])!.draw(in: shape, angle: -90)
-
-// Stars.
-NSGraphicsContext.saveGraphicsState()
-shape.addClip()
-for (x, y, r, a) in [(250.0, 760.0, 7.0, 0.9), (330, 840, 4, 0.6), (430, 720, 5, 0.7), (190, 600, 4, 0.5),
-                     (560, 830, 6, 0.8), (800, 560, 4, 0.5), (690, 870, 3, 0.5), (300, 500, 3, 0.4)] {
-    color(0xFFFFFF, CGFloat(a)).setFill()
-    NSBezierPath(ovalIn: NSRect(x: x - r, y: y - r, width: r * 2, height: r * 2)).fill()
-}
-NSGraphicsContext.restoreGraphicsState()
-
-// Crescent moon, top right.
-let moon = symbol("moon.fill", size: 150, weight: .regular, color: color(0xFFE29A))
-moon.draw(in: NSRect(x: 650, y: 650, width: moon.size.width, height: moon.size.height))
-
-// Steaming cup, centre-bottom.
-let cup = symbol("cup.and.heat.waves.fill", size: 385, weight: .regular, color: color(0xFFF4E0))
-let cupRect = NSRect(x: (canvas - cup.size.width) / 2 - 20, y: 185, width: cup.size.width, height: cup.size.height)
+// Flat black cup, optically centred (nudged left to balance the handle).
+let cup = symbol("cup.and.saucer.fill", size: 360, weight: .regular, color: .black)
+let cupRect = NSRect(x: (canvas - cup.size.width) / 2 + 10, y: (canvas - cup.size.height) / 2 - 10,
+                     width: cup.size.width, height: cup.size.height)
 cup.draw(in: cupRect)
 
 NSGraphicsContext.restoreGraphicsState()
