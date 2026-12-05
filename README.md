@@ -6,19 +6,19 @@ The whole app is one Swift file you can read in five minutes ([Sleepless.swift](
 
 ## Getting it
 
-**Download the zip:**
-1. Get [Sleepless.zip](https://github.com/vlad-grybennikov/sleepless/releases/latest/download/Sleepless.zip), then double-click it to unzip it (usually into `~/Downloads`).
-2. In Terminal, run:
-   ```bash
-   bash ~/Downloads/Sleepless/install.sh
-   ```
+### Option 1: Double-click (no Terminal)
 
-**Or clone it with git:**
+1. Download **[Sleepless.dmg](https://github.com/vlad-grybennikov/sleepless/releases/latest/download/Sleepless.dmg)**, open it, and drag the cup onto **Applications**.
+2. Open Sleepless from Applications. The first time, macOS says it can't verify the app, because the app isn't notarized by Apple yet. Click **Done**, then go to **System Settings → Privacy & Security**, scroll down, and click **Open Anyway** next to Sleepless. You do this only once.
+3. Click the cup in the menu bar and choose **Stay Awake with Lid Closed**. macOS asks for your password once, to allow the app to change the sleep setting. Toggling never asks again.
+
+### Option 2: Build it yourself (no warnings)
+
 ```bash
 git clone https://github.com/vlad-grybennikov/sleepless.git Sleepless && bash Sleepless/install.sh
 ```
 
-The installer compiles the app on your Mac, so there's no "unidentified developer" warning. It asks for your password once, then copies the app to `/Applications` and opens it. You need macOS 13 or later and Apple's Command Line Tools; if those are missing, the installer starts their setup, and you run the same command again when it finishes.
+The script compiles the app on your Mac, so Gatekeeper never shows a warning. It asks for your password once. You need macOS 13 or later and Apple's Command Line Tools; if those are missing, the script starts their setup, and you run the same command again when it finishes. You can also download [Sleepless.zip](https://github.com/vlad-grybennikov/sleepless/releases/latest/download/Sleepless.zip) (the source) and run `bash ~/Downloads/Sleepless/install.sh`.
 
 ## The menu
 
@@ -43,19 +43,19 @@ The cup is filled while Stay Awake is on. The countdown line appears only while 
 - **Auto-off:** the timer and the battery check (every 30 seconds) turn Stay Awake off. If the lid is closed then, the Mac sleeps as usual.
 - **Cost:** when Stay Awake is off, Sleepless does nothing. When it's on, the checks above add no measurable CPU load.
 
-## What the installer touches
+## What gets installed
 
 | Path | Purpose |
 |---|---|
 | `/Applications/Sleepless.app` | The app |
 | `/etc/sudoers.d/sleepless` | Lets your user, and nobody else, run `/usr/bin/pmset -a disablesleep 0` and `… 1` without a password. Nothing else. |
 
-That's everything, and both are plain files you can inspect.
+That's everything, and both are plain files you can inspect. The rule is created the first time you turn Stay Awake on (Option 1), or by `install.sh` (Option 2).
 
 ## FAQ
 
 **Will it ask for my password when I toggle it?**
-No. You enter it once, during installation.
+No. You enter it once: the first time you turn it on, or during `install.sh`.
 
 **What if Sleepless crashes while Stay Awake is on?**
 Your Mac stays awake until Sleepless starts again. On launch it always resets sleep to normal.
@@ -65,8 +65,6 @@ Not in a bag. A closed MacBook that's working gets warm, so turn Stay Awake off 
 
 ## Removing it
 
-```bash
-bash Sleepless/uninstall.sh
-```
+Quit Sleepless and drag it from Applications to the Trash. If you turned on Open at Login, also remove it from System Settings → General → Login Items.
 
-This removes the app and the sudoers rule and restores normal sleep. If you turned on Open at Login, also remove Sleepless from System Settings → General → Login Items.
+To also remove the permission rule, run `bash Sleepless/uninstall.sh`, or in Terminal: `sudo rm /etc/sudoers.d/sleepless`. Left in place, the rule can only switch lid-closed sleep on or off.

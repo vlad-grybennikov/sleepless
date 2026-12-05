@@ -80,11 +80,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                   "Sleepless turns off on battery below \(batteryFloor)%. Plug in or lower the limit.")
             return
         }
-        guard setSleepDisabled(true) else {
-            alert("Sleepless isn't set up yet",
-                  "Run install.sh from the Sleepless folder once. It lets this app run `pmset -a disablesleep 0/1` and nothing else.")
-            return
-        }
+        // First use: install the permission rule (macOS shows its password dialog once), then retry.
+        guard setSleepDisabled(true) || (installPermission() && setSleepDisabled(true)) else { return }
         setEnabled(true)
     }
 
@@ -201,9 +198,38 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     // MARK: Helpers
 
-    /// Runs `sudo -n /usr/bin/pmset -a disablesleep 0|1`, which install.sh allows without a password.
+    /// Runs `sudo -n /usr/bin/pmset -a disablesleep 0|1`, which the permission rule allows without a password.
     private func setSleepDisabled(_ disabled: Bool) -> Bool {
         run("/usr/bin/sudo", ["-n", "/usr/bin/pmset", "-a", "disablesleep", disabled ? "1" : "0"]) == 0
+    }
+
+    /// One-time setup: writes /etc/sudoers.d/sleepless, letting the current user (only) run exactly
+    /// `pmset -a disablesleep 0` and `pmset -a disablesleep 1` without a password. Same rule as install.sh.
+    private func installPermission() -> Bool {
+        let user = NSUserName()
+        guard user.range(of: "^[A-Za-z0-9._-]+$", options: .regularExpression) != nil else {
+            alert("Setup failed", "Unsupported user name: \(user)")
+            return false
+        }
+        let rule = "\(user) ALL=(root) NOPASSWD: /usr/bin/pmset -a disablesleep 0, /usr/bin/pmset -a disablesleep 1"
+        let shell = "f=$(/usr/bin/mktemp) && /bin/echo '\(rule)' > $f && /usr/sbin/visudo -cf $f >/dev/null"
+            + " && /usr/bin/install -m 0440 -o root -g wheel $f /etc/sudoers.d/sleepless; r=$?; /bin/rm -f $f; exit $r"
+        let prompt = "Sleepless needs your password once to keep your Mac awake with the lid closed."
+        let script = "do shell script \"\(shell)\" with prompt \"\(prompt)\" with administrator privileges"
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
+        p.arguments = ["-e", script]
+        let err = Pipe()
+        p.standardError = err
+        p.standardOutput = FileHandle.nullDevice
+        do { try p.run() } catch { return false }
+        p.waitUntilExit()
+        if p.terminationStatus != 0 {
+            let message = String(data: err.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
+            if !message.contains("-128") { alert("Setup failed", message) } // -128 = user pressed Cancel
+            return false
+        }
+        return true
     }
 
     @discardableResult
